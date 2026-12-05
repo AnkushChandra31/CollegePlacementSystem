@@ -8,6 +8,7 @@ A basic Python application that stores student records in an SQLite database, ch
 - Add starter student records automatically when they are missing.
 - Enter company criteria separately after student records already exist.
 - Shortlist eligible students from the stored database records and rank them by CGPA.
+- Use the Readiness Coach to rank students who miss criteria and see their exact improvement areas.
 - Send shortlist email notifications to selected students using Gmail SMTP.
 - Prevent duplicate student IDs and invalid CGPA/backlog values.
 
@@ -34,7 +35,8 @@ This opens the desktop interface. You can also start the same GUI with `python m
 3. Open the **Company Criteria** tab after student records are stored.
 4. Enter company requirements and click **Shortlist Stored Students**.
 5. Open the **Shortlist Results** tab to view eligible students.
-6. To email the shortlisted students, enter the sender Gmail address and Gmail App Password, then click **Send Emails**.
+6. On the Company Criteria tab, choose **Readiness Coach** to view candidates ranked by unmet requirements.
+7. To email the shortlisted students, return to **Shortlist Results**, enter the sender Gmail address and Gmail App Password, then click **Send Emails**.
 
 ## Email Setup
 
@@ -62,11 +64,11 @@ Close and reopen the terminal/application after running these commands. The emai
 | File | Purpose |
 | --- | --- |
 | `main.py` | Starts the desktop application. |
-| `gui.py` | Tkinter interface, validation, shortlisting display, and email controls. |
-| `placement_system.py` | Student storage and shortlisting workflow. |
+| `gui.py` | Tkinter interface, validation, shortlist and readiness displays, and email controls. |
+| `placement_system.py` | Student storage, shortlisting, and readiness analysis workflow. |
 | `database.py` | SQLite database creation and saved student records. |
 | `student.py` | Student data model. |
-| `company.py` | Company eligibility rules. |
+| `company.py` | Company eligibility rules and unmet-requirement explanations. |
 | `data_structures.py` | Linked list, queue, and priority queue implementations. |
 | `notification.py` | Gmail SMTP shortlist email sender. |
 

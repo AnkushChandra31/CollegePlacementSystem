@@ -49,3 +49,17 @@ class PlacementSystem:
     def preview_shortlist(self, company):
         """Check matches without saving temporary criteria to the database."""
         return self.shortlist(company, save_criteria=False)
+
+    def analyze_readiness(self, company):
+        """Rank ineligible students by how many company requirements they miss."""
+        unique_skills = {skill.strip().casefold() for skill in company.required_skills}
+        total_requirements = 3 + len(unique_skills)
+        candidates = []
+        for student in self.get_students():
+            gaps = company.application_gaps(student)
+            if gaps:
+                readiness = round(100 * (total_requirements - len(gaps)) / total_requirements)
+                candidates.append((student, readiness, gaps))
+
+        candidates.sort(key=lambda result: (len(result[2]), -result[0].cgpa, result[0].name.casefold()))
+        return candidates
