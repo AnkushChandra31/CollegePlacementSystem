@@ -10,24 +10,25 @@ from notification import send_email
 from placement_system import PlacementSystem
 
 FONT = "Segoe UI"
+BACKGROUND = "#F2F6FC"
 GLASS = "#FFFFFF"
-GLASS_ALT = "#F7F7F7"
-GLASS_LIGHT = "#EAEAEA"
+GLASS_ALT = "#F6F8FD"
+GLASS_LIGHT = "#E8EDF8"
 FIELD = "#FFFFFF"
-BORDER = "#D8D8D8"
-BORDER_DIM = "#C6C6C6"
-TEXT = "#202020"
-MUTED = "#666666"
-PINK = "#4A4A4A"
-PINK_HOVER = "#303030"
-CYAN = "#555555"
-AMBER = "#666666"
-VIOLET = "#505050"
-VIOLET_BTN = "#3F3F3F"
-VIOLET_HOVER = "#252525"
-GREEN = "#2F6B3E"
-RED = "#A33C3C"
-BG_STOPS = ["#F6F6F6", "#F6F6F6"]
+BORDER = "#D6DFEE"
+BORDER_DIM = "#C3CEE0"
+TEXT = "#1D2A3A"
+MUTED = "#637189"
+PINK = "#7057D9"
+PINK_HOVER = "#5942BD"
+CYAN = "#168A9E"
+AMBER = "#B97816"
+VIOLET = "#6257C8"
+VIOLET_BTN = "#5263D5"
+VIOLET_HOVER = "#4051BC"
+GREEN = "#16805D"
+RED = "#B84452"
+BG_STOPS = ["#EDF5FF", "#F5F0FF"]
 ORBS = []
 
 
@@ -108,8 +109,10 @@ class Pill(tk.Canvas):
         if self.enabled and self.command:
             self.command()
 
-    def restyle(self, fill, hover):
+    def restyle(self, fill, hover, fg=None):
         self.fill, self.hover = fill, hover
+        if fg is not None:
+            self.fg = fg
         self.render(fill)
 
     def set_enabled(self, flag):
@@ -123,7 +126,7 @@ class PlacementApp:
         self.root.title("College Placement System")
         self.root.geometry("1100x700")
         self.root.minsize(1000, 660)
-        self.root.configure(bg="#F6F6F6")
+        self.root.configure(bg=BACKGROUND)
         self.system = PlacementSystem()
         self.selected_students = []
         self.current_company = None
@@ -145,6 +148,7 @@ class PlacementApp:
         self.build_students_page()
         self.build_company_page()
         self.build_results_page()
+        self.build_readiness_page()
         self.search_var.trace_add("write", lambda *_: self.refresh_students())
         self.refresh_students()
         self.update_preview()
@@ -159,10 +163,11 @@ class PlacementApp:
             pass
         style.configure("Glass.Treeview", background=GLASS, fieldbackground=GLASS, foreground=TEXT,
                         rowheight=30, borderwidth=0, font=(FONT, 10))
-        style.configure("Glass.Treeview.Heading", background=VIOLET_BTN, foreground=TEXT,
+        style.configure("Glass.Treeview.Heading", background=VIOLET_BTN, foreground="#FFFFFF",
                         font=(FONT, 10, "bold"), relief="flat", padding=(6, 7))
-        style.map("Glass.Treeview", background=[("selected", PINK)], foreground=[("selected", TEXT)])
-        style.map("Glass.Treeview.Heading", background=[("active", VIOLET_HOVER)])
+        style.map("Glass.Treeview", background=[("selected", PINK)], foreground=[("selected", "#FFFFFF")])
+        style.map("Glass.Treeview.Heading", background=[("active", VIOLET_HOVER)],
+                  foreground=[("active", "#FFFFFF")])
         style.configure("Glass.Vertical.TScrollbar", background=GLASS_LIGHT, troughcolor=FIELD, bordercolor=GLASS,
                         arrowcolor=TEXT, lightcolor=GLASS_LIGHT, darkcolor=GLASS_LIGHT)
 
@@ -174,13 +179,16 @@ class PlacementApp:
         tk.Label(left, text="College Placement System", bg=GLASS, fg=MUTED, font=(FONT, 9)).pack(anchor="w")
         right = tk.Frame(self.header, bg=GLASS)
         right.pack(side="right", padx=14)
-        for key, text in [("results", "Shortlist"), ("company", "Company"), ("students", "Students")]:
+        for key, text in [
+            ("readiness", "Readiness Coach"), ("results", "Shortlist"),
+            ("company", "Company"), ("students", "Students"),
+        ]:
             pill = Pill(right, text, lambda k=key: self.show_page(k), bg=GLASS, fill=GLASS_LIGHT, hover="#D8D8D8", width=130)
             pill.pack(side="right", padx=4, pady=12)
             self.nav[key] = pill
 
     def build_status(self):
-        self.status = tk.Label(self.root, textvariable=self.status_var, bg="#EAEAEA", fg=MUTED,
+        self.status = tk.Label(self.root, textvariable=self.status_var, bg=GLASS_LIGHT, fg=MUTED,
                                anchor="w", padx=16, font=(FONT, 9))
 
     def make_entry(self, parent, variable, show=None, width=None):
@@ -241,7 +249,8 @@ class PlacementApp:
             [("Skills (comma separated)", "Python")],
         ]
         self.build_form(grid, rows, self.student_fields, self.student_entries)
-        Pill(form.body, "＋  Save Student", self.add_student, bg=GLASS, width=230).pack(anchor="w", pady=(16, 0))
+        Pill(form.body, "＋  Save Student", self.add_student, bg=GLASS, fg="#FFFFFF",
+             width=230).pack(anchor="w", pady=(16, 0))
 
         total_card, self.total_label = self.make_stat("Total students", PINK)
         avg_card, self.avg_label = self.make_stat("Average CGPA", CYAN)
@@ -276,8 +285,13 @@ class PlacementApp:
             [("Branch", "BCA"), ("Required Skills", "Python")],
         ]
         self.build_form(grid, rows, self.company_fields, self.company_entries)
-        Pill(form.body, "🔎  Find Eligible Students", self.shortlist_students, bg=GLASS,
-             fill=VIOLET_BTN, hover=VIOLET_HOVER, width=260, height=42).pack(anchor="w", pady=(20, 0))
+        actions = tk.Frame(form.body, bg=GLASS)
+        actions.pack(anchor="w", pady=(20, 0))
+        Pill(actions, "🔎  Find Eligible Students", self.shortlist_students, bg=GLASS,
+             fill=VIOLET_BTN, hover=VIOLET_HOVER, fg="#FFFFFF",
+             width=250, height=42).pack(side="left", padx=(0, 8))
+        Pill(actions, "✦  Readiness Coach", self.show_readiness, bg=GLASS,
+             fill=GLASS_LIGHT, hover="#D8D8D8", width=190, height=42).pack(side="left")
 
         preview = Glass(self.root, AMBER)
         tk.Label(preview.body, text="LIVE PREVIEW", bg=GLASS, fg=MUTED, font=(FONT, 8, "bold")).pack(anchor="w")
@@ -300,6 +314,21 @@ class PlacementApp:
             variable.trace_add("write", self.update_preview)
 
         self.pages["company"] = [(form, 0, 0, 0.55, 1), (preview, 0.55, 0, 0.45, 0.58), (match, 0.55, 0.58, 0.45, 0.42)]
+
+    def build_readiness_page(self):
+        card = Glass(self.root, GREEN)
+        head = tk.Frame(card.body, bg=GLASS)
+        head.pack(fill="x")
+        tk.Label(head, text="Placement Readiness Coach", bg=GLASS, fg=TEXT,
+                 font=(FONT, 14, "bold")).pack(side="left")
+        self.readiness_summary = tk.StringVar(value="Choose company criteria to see student skill gaps.")
+        tk.Label(card.body, textvariable=self.readiness_summary, bg=GLASS, fg=MUTED,
+                 font=(FONT, 9), anchor="w", justify="left", wraplength=800).pack(fill="x", pady=(5, 0))
+        self.readiness_table = self.make_table(card.body, [
+            ("id", "Student ID", 75), ("name", "Student", 150), ("ready", "Ready", 75),
+            ("cgpa", "CGPA", 70), ("backlogs", "Backlogs", 80), ("gaps", "Improvement areas", 430),
+        ])
+        self.pages["readiness"] = [(card, 0, 0, 1, 1)]
 
     def build_results_page(self):
         table_card = Glass(self.root, VIOLET)
@@ -328,7 +357,7 @@ class PlacementApp:
         tk.Checkbutton(body, text="Show", variable=self.show_pw, command=self.toggle_password, bg=GLASS, fg=TEXT,
                        selectcolor=FIELD, activebackground=GLASS, activeforeground=TEXT, bd=0,
                        highlightthickness=0, font=(FONT, 9)).grid(row=1, column=2, padx=10)
-        self.send_button = Pill(body, "✉  Send Emails", self.send_shortlist_emails, bg=GLASS)
+        self.send_button = Pill(body, "✉  Send Emails", self.send_shortlist_emails, bg=GLASS, fg="#FFFFFF")
         self.send_button.grid(row=1, column=3, padx=(0, 8), pady=(2, 0))
         Pill(body, "Clear", self.clear_results, bg=GLASS, fill=GLASS_LIGHT, hover="#D8D8D8", width=100).grid(row=1, column=4, pady=(2, 0))
 
@@ -360,9 +389,9 @@ class PlacementApp:
         self.active = key
         for name, pill in self.nav.items():
             if name == key:
-                pill.restyle(PINK, PINK_HOVER)
+                pill.restyle(PINK, PINK_HOVER, fg="#FFFFFF")
             else:
-                pill.restyle(GLASS_LIGHT, "#D8D8D8")
+                pill.restyle(GLASS_LIGHT, BORDER, fg=TEXT)
         self.layout()
 
     def toggle_password(self):
@@ -466,6 +495,36 @@ class PlacementApp:
         self.show_page("results")
         if not self.selected_students:
             messagebox.showinfo("Shortlist complete", "No stored students meet the criteria.")
+
+    def show_readiness(self):
+        try:
+            company = self.build_company()
+        except ValueError as error:
+            messagebox.showerror("Invalid company criteria", str(error))
+            return
+
+        for item in self.readiness_table.get_children():
+            self.readiness_table.delete(item)
+
+        candidates = self.system.analyze_readiness(company)
+        for index, (student, readiness, gaps) in enumerate(candidates):
+            self.readiness_table.insert(
+                "", tk.END, tags=("odd" if index % 2 else "even",),
+                values=(student.student_id, student.name, f"{readiness}%",
+                        student.cgpa, student.backlogs, "; ".join(gaps)),
+            )
+
+        if candidates:
+            self.readiness_summary.set(
+                f"{len(candidates)} student(s) need improvement for {company.company_name} "
+                f"— {company.job_role}. Ranked by fewest unmet requirements, then CGPA. "
+                "Use the improvement areas to guide targeted preparation."
+            )
+        else:
+            self.readiness_summary.set(
+                f"No near-miss students found for {company.company_name} — {company.job_role}."
+            )
+        self.show_page("readiness")
 
     def send_shortlist_emails(self):
         if not self.selected_students or self.current_company is None:
